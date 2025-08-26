@@ -1,100 +1,111 @@
 /* ************************************************************************** */
 /*                                                                            */
 /*                                                        :::      ::::::::   */
-/*   map.c                                              :+:      :+:    :+:   */
+/*   map1.c                                             :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
 /*   By: jaehlee <jaehlee@student.42.fr>            +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
-/*   Created: 2025/08/21 15:31:17 by jaehlee           #+#    #+#             */
-/*   Updated: 2025/08/21 15:31:17 by jaehlee          ###   ########.fr       */
+/*   Created: 2025/08/25 15:42:19 by jaehlee           #+#    #+#             */
+/*   Updated: 2025/08/25 15:42:19 by jaehlee          ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
 #include "../includes/so_long.h"
 
-static char	*join_and_free(char *s1, const char *s2)
+static int	check_map_outline(t_game *game)
 {
-	char	*res;
+	int	i;
 
-	if (!s1 && !s2)
-		return (NULL);
-	if (!s1)
-		return (ft_strdup(s2));
-	if (!s2)
-		return (s1);
-	res = ft_strjoin(s1, s2);
-	free(s1);
-	return (res);
-}
-
-static int	consume_line(t_game *g, const char *raw, char **acc)
-{
-	char	*ln;
-	int		w;
-
-	ln = dup_no_nl(raw);
-	if (!ln)
-		return (-1);
-	w = (int)ft_strlen(ln);
-	if (g->map.width < 0)
-		g->map.width = w;
-	else if (w != g->map.width)
-		return (free(ln), -1);
-	*acc = join_and_free(*acc, ln);
-	free(ln);
-	if (!*acc)
-		return (-1);
-	g->map.height++;
+	i = 0;
+	while (i < game->map.width)
+	{
+		if (game->map.map[0][i] != '1'
+			|| game->map.map[game->map.height - 1][i] != '1')
+			return (-1);
+		i++;
+	}
+	i = 1;
+	while (i < game->map.height - 1)
+	{
+		if (game->map.map[i][0] != '1'
+			|| game->map.map[i][game->map.width - 1] != '1')
+			return (-1);
+		i++;
+	}
 	return (0);
 }
 
-char	*map_read(t_game *game)
+static void	check_element_count(t_game *game)
 {
-	char	*raw;
-	char	*acc;
+	int	i;
+	int	j;
 
-	if (!game || game->fd < 0)
-		return (NULL);
-	game->map.width = -1;
-	game->map.height = 0;
-	acc = NULL;
-	raw = get_next_line(game->fd);
-	while (raw)
+	i = 0;
+	while (i < game->map.height)
 	{
-		if (consume_line(game, raw, &acc) != 0)
-			return (free(raw), free(acc), NULL);
-		free(raw);
-		raw = get_next_line(game->fd);
+		j = 0;
+		while (j < game->map.width)
+		{
+			if (game->map.map[i][j] == 'P')
+			{
+				game->map.p_start_x = j;
+				game->map.p_start_y = i;
+				game->map.p_count++;
+			}
+			else if (game->map.map[i][j] == 'E')
+				game->map.e_count++;
+			else if (game->map.map[i][j] == 'C')
+				game->map.c_count++;
+			else if (game->map.map[i][j] != '0' && game->map.map[i][j] != '1')
+				print_error("Invalid map");
+			j++;
+		}
+		i++;
 	}
-	if (game->map.width <= 0 || game->map.height <= 0)
-		return (free(acc), NULL);
-	if (ft_strlen(acc) != (game->map.width * game->map.height))
-		return (free(acc), NULL);
-	return (acc);
 }
 
-void	make_map(t_game *game, char *s)
+static int	check_map_element(t_game *game)
 {
-	int		off;
-	int		y;
+	check_element_count(game);
+	if (game->map.p_count != 1 || game->map.e_count != 1
+		|| game->map.c_count < 1)
+		return (-1);
+	return (0);
+}
 
-	if (!game || !s || game->map.width <= 0 || game->map.height <= 0)
-		return ;
-	game->map.map = (char **)malloc(sizeof(char *) * (game->map.height + 1));
-	if (!game->map.map)
-		return ;
-	y = 0;
-	off = 0;
-	while (y < game->map.height)
+static int	check_path(t_game *game)
+{
+	int	i;
+	int	height;
+
+	height = game->map.height;
+	game->map.dfs_map = (char **)malloc(sizeof(char *) * (height + 1));
+	if (!game->map.dfs_map)
+		return (-1);
+	i = 0;
+	while (i < game->map.height)
 	{
-		game->map.map[y] = (char *)malloc(game->map.width + 1);
-		if (!game->map.map[y])
-			return ((void)free_rows(game->map.map, y), free(s));
-		ft_memcpy(game->map.map[y], s + off, game->map.width);
-		game->map.map[y][game->map.width] = '\0';
-		off += game->map.width;
-		y++;
+		game->map.dfs_map[i] = ft_strdup(game->map.map[i]);
+		if (!game->map.dfs_map[i])
+			return (free_rows(game->map.dfs_map, i), -1);
+		i++;
 	}
-	game->map.map[y] = NULL;
-	free(s);
+	game->map.dfs_map[i] = NULL;
+	game->map.collected = 0;
+	game->map.exit_found = 0;
+	dfs_path(game, game->map.p_start_x, game->map.p_start_y);
+	if (game->map.collected == game->map.c_count && game->map.exit_found == 1)
+		return (0);
+	return (-1);
+}
+
+int	map_check(t_game *game)
+{
+	if (check_map_element(game) == -1)
+		return (-1);
+	else if (check_map_outline(game) == -1)
+		return (-1);
+	else if (check_path(game) == -1)
+		return (-1);
+	return (0);
 }
