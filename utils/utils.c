@@ -31,7 +31,7 @@ void	free_rows(char **rows, int until)
 void	print_error(char *str)
 {
 	perror(str);
-	exit(0);
+	exit(1);
 }
 
 char	*dup_no_nl(const char *s)

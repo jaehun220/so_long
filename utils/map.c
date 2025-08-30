@@ -73,23 +73,23 @@ char	*map_read(t_game *game)
 	return (acc);
 }
 
-void	make_map(t_game *game, char *s)
+int	make_map(t_game *game, char *s)
 {
 	int		off;
 	int		y;
 
 	if (!game || !s || game->map.width <= 0 || game->map.height <= 0)
-		return ;
+		return (-1);
 	game->map.map = (char **)malloc(sizeof(char *) * (game->map.height + 1));
 	if (!game->map.map)
-		return ;
+		return (-1);
 	y = 0;
 	off = 0;
 	while (y < game->map.height)
 	{
 		game->map.map[y] = (char *)malloc(game->map.width + 1);
 		if (!game->map.map[y])
-			return ((void)free_rows(game->map.map, y), free(s));
+			return ((void)free_rows(game->map.map, y), free(s), -1);
 		ft_memcpy(game->map.map[y], s + off, game->map.width);
 		game->map.map[y][game->map.width] = '\0';
 		off += game->map.width;
@@ -97,4 +97,5 @@ void	make_map(t_game *game, char *s)
 	}
 	game->map.map[y] = NULL;
 	free(s);
+	return (0);
 }

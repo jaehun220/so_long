@@ -99,7 +99,7 @@ void	setting_img(t_game *game);
 /*map*/
 void	fill_map_rows(t_game *game, char *map_str);
 int		init_map(t_game *game);
-void	make_map(t_game *g, char *s);
+int		make_map(t_game *g, char *s);
 char	*map_read(t_game *game);
 int		map_check(t_game *game);
 

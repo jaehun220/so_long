@@ -12,12 +12,38 @@
 
 #include "../includes/so_long.h"
 
-void	set_player_pos(t_game *game)
+static void	set_player_pos(t_game *game)
 {
 	if (!game)
 		return ;
 	game->player.pos_x = game->map.p_start_x;
 	game->player.pos_y = game->map.p_start_y;
+}
+
+static void	game_set(t_game *game)
+{
+	if (!game)
+		return ;
+	set_player_pos(game);
+	make_win(game);
+	setting_img(game);
+}
+
+static void	free_game(t_game *game)
+{
+	if (game->mlx)
+	{
+		destroy_images(game);
+		mlx_destroy_display(game->mlx);
+		free(game->mlx);
+		game->mlx = NULL;
+	}
+	if (game->map.dfs_map)
+		free_rows(game->map.dfs_map, game->map.height);
+	if (game->map.map)
+		free_rows(game->map.map, game->map.height);
+	free(game);
+	print_error("Invalid map file");
 }
 
 int	main(int argc, char *argv[])
@@ -34,12 +60,11 @@ int	main(int argc, char *argv[])
 		free(game);
 		print_error("Init Error\n");
 	}
-	make_map(game, map_read(game));
+	if (make_map(game, map_read(game)) != 0)
+		free_game(game);
 	if (map_check(game) == -1)
-		print_error("Invalid map file");
-	set_player_pos(game);
-	make_win(game);
-	setting_img(game);
+		free_game(game);
+	game_set(game);
 	mlx_hook(game->win, 2, 1L << 0, key_press, game);
 	mlx_hook(game->win, 17, 0, exit_game, game);
 	mlx_loop(game->mlx);

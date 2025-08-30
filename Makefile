@@ -57,12 +57,10 @@ $(GNL_LIB): $(GNL_OBJS)
 	$(CC) $(CFLAGS) $(INCLUDES) -c $< -o $@
 
 clean:
-	$(MAKE) -C $(MLX_DIR) clean
 	$(MAKE) -C $(LIBFT_DIR) clean
 	rm -f $(OBJS) $(GNL_OBJS)
 
 fclean: clean
-	$(MAKE) -C $(MLX_DIR) fclean
 	$(MAKE) -C $(LIBFT_DIR) fclean
 	rm -f $(NAME) $(GNL_LIB)
 
