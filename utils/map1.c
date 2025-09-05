@@ -57,7 +57,7 @@ static void	check_element_count(t_game *game)
 			else if (game->map.map[i][j] == 'C')
 				game->map.c_count++;
 			else if (game->map.map[i][j] != '0' && game->map.map[i][j] != '1')
-				print_error("Invalid map");
+				invalid_map(game, "Invalid map");
 			j++;
 		}
 		i++;

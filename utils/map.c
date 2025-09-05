@@ -6,96 +6,73 @@
 /*   By: jaehlee <jaehlee@student.42.fr>            +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/08/21 15:31:17 by jaehlee           #+#    #+#             */
-/*   Updated: 2025/08/21 15:31:17 by jaehlee          ###   ########.fr       */
+/*   Updated: 2025/08/30 15:01:00 by Gemini           ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
 #include "../includes/so_long.h"
 
-static char	*join_and_free(char *s1, const char *s2)
+static int	populate_map_rows(t_game *game, char *s)
 {
-	char	*res;
+	int	y;
+	int	off;
 
-	if (!s1 && !s2)
-		return (NULL);
-	if (!s1)
-		return (ft_strdup(s2));
-	if (!s2)
-		return (s1);
-	res = ft_strjoin(s1, s2);
-	free(s1);
-	return (res);
-}
-
-static int	consume_line(t_game *g, const char *raw, char **acc)
-{
-	char	*ln;
-	int		w;
-
-	ln = dup_no_nl(raw);
-	if (!ln)
-		return (-1);
-	w = (int)ft_strlen(ln);
-	if (g->map.width < 0)
-		g->map.width = w;
-	else if (w != g->map.width)
-		return (free(ln), -1);
-	*acc = join_and_free(*acc, ln);
-	free(ln);
-	if (!*acc)
-		return (-1);
-	g->map.height++;
-	return (0);
-}
-
-char	*map_read(t_game *game)
-{
-	char	*raw;
-	char	*acc;
-
-	if (!game || game->fd < 0)
-		return (NULL);
-	game->map.width = -1;
-	game->map.height = 0;
-	acc = NULL;
-	raw = get_next_line(game->fd);
-	while (raw)
-	{
-		if (consume_line(game, raw, &acc) != 0)
-			return (free(raw), free(acc), NULL);
-		free(raw);
-		raw = get_next_line(game->fd);
-	}
-	if (game->map.width <= 0 || game->map.height <= 0)
-		return (free(acc), NULL);
-	if (ft_strlen(acc) != (game->map.width * game->map.height))
-		return (free(acc), NULL);
-	return (acc);
-}
-
-int	make_map(t_game *game, char *s)
-{
-	int		off;
-	int		y;
-
-	if (!game || !s || game->map.width <= 0 || game->map.height <= 0)
-		return (-1);
-	game->map.map = (char **)malloc(sizeof(char *) * (game->map.height + 1));
-	if (!game->map.map)
-		return (-1);
 	y = 0;
 	off = 0;
 	while (y < game->map.height)
 	{
 		game->map.map[y] = (char *)malloc(game->map.width + 1);
 		if (!game->map.map[y])
-			return ((void)free_rows(game->map.map, y), free(s), -1);
+		{
+			free_rows(game->map.map, y);
+			return (-1);
+		}
 		ft_memcpy(game->map.map[y], s + off, game->map.width);
 		game->map.map[y][game->map.width] = '\0';
 		off += game->map.width;
 		y++;
 	}
 	game->map.map[y] = NULL;
+	return (0);
+}
+
+int	make_map(t_game *game, char *s)
+{
+	if (!game || !s || game->map.width <= 0 || game->map.height <= 0)
+	{
+		free(s);
+		return (-1);
+	}
+	game->map.map = (char **)malloc(sizeof(char *) * (game->map.height + 1));
+	if (!game->map.map)
+	{
+		free(s);
+		return (-1);
+	}
+	if (populate_map_rows(game, s) != 0)
+	{
+		free(s);
+		return (-1);
+	}
 	free(s);
 	return (0);
+}
+
+void	invalid_map(t_game *game, char *str)
+{
+	if (!game)
+		return ;
+	if (game->mlx)
+	{
+		destroy_images(game);
+		mlx_destroy_display(game->mlx);
+		free(game->mlx);
+		game->mlx = NULL;
+	}
+	if (game->map.dfs_map)
+		free_rows(game->map.dfs_map, game->map.height);
+	if (game->map.map)
+		free_rows(game->map.map, game->map.height);
+	free(game);
+	print_error(str);
 }

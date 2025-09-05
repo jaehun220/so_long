@@ -6,7 +6,7 @@
 /*   By: jaehlee <jaehlee@student.42.fr>            +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/08/23 16:58:16 by jaehlee           #+#    #+#             */
-/*   Updated: 2025/08/23 16:58:16 by jaehlee          ###   ########.fr       */
+/*   Updated: 2025/08/30 20:55:56 by jaehlee          ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -36,15 +36,13 @@ t_img	init_img(t_game *game, char *path)
 	img.width = 0;
 	img.height = 0;
 	if (!game || !game->mlx || !path)
-		print_error("img Error");
+		return (img);
 	img.img_ptr = mlx_xpm_file_to_image(game->mlx, path,
 			&img.width, &img.height);
-	if (!img.img_ptr)
-		print_error("img Error");
 	return (img);
 }
 
-int	init_images(t_game *game)
+int	init_imgs(t_game *game)
 {
 	if (!game)
 		return (-1);
@@ -55,10 +53,18 @@ int	init_images(t_game *game)
 	game->fish = init_img(game, "imgs/fish.xpm");
 	game->tile = init_img(game, "imgs/tile.xpm");
 	game->wall = init_img(game, "imgs/wall.xpm");
+	if (!game->cat_img.img_ptr || !game->box_cat_img.img_ptr
+		|| !game->close_door.img_ptr || !game->open_door.img_ptr
+		|| !game->fish.img_ptr || !game->tile.img_ptr
+		|| !game->wall.img_ptr)
+	{
+		destroy_images(game);
+		return (-1);
+	}
 	return (0);
 }
 
-int	init_player(t_game *game)
+int	init_p(t_game *game)
 {
 	if (!game)
 		return (-1);
@@ -80,13 +86,21 @@ int	init_game(t_game *game, char **argv)
 		return (-1);
 	game->fd = open(argv[1], O_RDONLY);
 	if (game->fd < 0)
+	{
+		mlx_destroy_display(game->mlx);
+		free(game->mlx);
 		return (-1);
-	if (init_map(game) != 0)
-		return (close(game->fd), -1);
-	if (init_player(game) != 0)
-		return (close(game->fd), -1);
-	if (init_images(game) != 0)
-		return (close(game->fd), -1);
+	}
+	if (init_map(game) == -1 || init_p(game) == -1 || init_imgs(game) == -1)
+	{
+		if (game->mlx)
+		{
+			mlx_destroy_display(game->mlx);
+			free(game->mlx);
+		}
+		close(game->fd);
+		return (-1);
+	}
 	game->win = NULL;
 	return (0);
 }

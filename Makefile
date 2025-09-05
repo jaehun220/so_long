@@ -20,6 +20,7 @@ SRCS = src/main.c \
         utils/img.c \
         utils/map.c \
 		utils/map1.c \
+		utils/map2.c \
         utils/utils.c \
 		utils/init.c \
 		utils/game.c \

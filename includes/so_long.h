@@ -102,6 +102,7 @@ int		init_map(t_game *game);
 int		make_map(t_game *g, char *s);
 char	*map_read(t_game *game);
 int		map_check(t_game *game);
+void	invalid_map(t_game *game, char *str);
 
 /*move*/
 void	handle_move(int keycode, t_game *game);
