@@ -12,9 +12,9 @@
 
 #ifndef SO_LONG_H
 # define SO_LONG_H
-# include "../mlx/mlx.h"
-# include "../get_next_line/get_next_line.h"
-# include "../libft/libft.h"
+# include "../project/mlx/mlx.h"
+# include "../project/get_next_line/get_next_line.h"
+# include "../project/libft/libft.h"
 # include <stdlib.h>
 # include <stdio.h>
 # include <string.h>

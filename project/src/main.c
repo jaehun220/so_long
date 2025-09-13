@@ -66,7 +66,7 @@ int	main(int argc, char *argv[])
 		free_game(game);
 	game_set(game);
 	mlx_hook(game->win, 2, 1L << 0, key_press, game);
-	mlx_hook(game->win, 17, 0, exit_game, game);
+	mlx_hook(game->win, PRESS_EXIT, 0, exit_game, game);
 	mlx_loop(game->mlx);
 	exit_game(game);
 	return (0);

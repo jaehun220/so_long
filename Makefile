@@ -16,22 +16,22 @@ CC = cc
 CFLAGS = -Wall -Wextra -Werror -g
 INCLUDES = -I includes -I mlx -I libft -I get_next_line
 
-SRCS = src/main.c \
-        utils/img.c \
-        utils/map.c \
-		utils/map1.c \
-		utils/map2.c \
-        utils/utils.c \
-		utils/init.c \
-		utils/game.c \
-		utils/move.c \
+SRCS = project/src/main.c \
+        project/utils/img.c \
+        project/utils/map.c \
+		project/utils/map1.c \
+		project/utils/map2.c \
+        project/utils/utils.c \
+		project/utils/init.c \
+		project/utils/game.c \
+		project/utils/move.c \
 
 
 OBJS = $(SRCS:%.c=%.o)
 
-MLX_DIR = mlx
-LIBFT_DIR = libft
-GNL_DIR = get_next_line
+MLX_DIR = project/mlx
+LIBFT_DIR = project/libft
+GNL_DIR = project/get_next_line
 
 GNL_SRCS = $(GNL_DIR)/get_next_line.c \
            $(GNL_DIR)/get_next_line_utils.c

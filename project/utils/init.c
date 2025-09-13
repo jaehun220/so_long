@@ -6,7 +6,7 @@
 /*   By: jaehlee <jaehlee@student.42.fr>            +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/08/23 16:58:16 by jaehlee           #+#    #+#             */
-/*   Updated: 2025/08/30 20:55:56 by jaehlee          ###   ########.fr       */
+/*   Updated: 2025/09/13 15:24:46 by jaehlee          ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -46,13 +46,13 @@ int	init_imgs(t_game *game)
 {
 	if (!game)
 		return (-1);
-	game->cat_img = init_img(game, "imgs/cat.xpm");
-	game->box_cat_img = init_img(game, "imgs/box_cat.xpm");
-	game->close_door = init_img(game, "imgs/close_door.xpm");
-	game->open_door = init_img(game, "imgs/open_door.xpm");
-	game->fish = init_img(game, "imgs/fish.xpm");
-	game->tile = init_img(game, "imgs/tile.xpm");
-	game->wall = init_img(game, "imgs/wall.xpm");
+	game->cat_img = init_img(game, "assets/imgs/cat.xpm");
+	game->box_cat_img = init_img(game, "assets/imgs/box_cat.xpm");
+	game->close_door = init_img(game, "assets/imgs/close_door.xpm");
+	game->open_door = init_img(game, "assets/imgs/open_door.xpm");
+	game->fish = init_img(game, "assets/imgs/fish.xpm");
+	game->tile = init_img(game, "assets/imgs/tile.xpm");
+	game->wall = init_img(game, "assets/imgs/wall.xpm");
 	if (!game->cat_img.img_ptr || !game->box_cat_img.img_ptr
 		|| !game->close_door.img_ptr || !game->open_door.img_ptr
 		|| !game->fish.img_ptr || !game->tile.img_ptr
